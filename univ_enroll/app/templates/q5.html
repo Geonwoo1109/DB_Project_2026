@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import result_table, show_sql, student_select %}
+{% block title %}Q5 권장 선수과목{% endblock %}
+{% block content %}
+<h1><span class="tag">Q5</span> 교과목별 권장 선수과목</h1>
+<p class="lead">과목을 고르면 권장 선수과목이 나옵니다. 학생까지 고르면 그 학생의 선수과목 이수 여부도 함께 보여 줍니다. 선수과목은 권장 사항이라 수강신청을 막지는 않습니다.</p>
+
+<form class="search" method="get">
+  <label>과목
+    <select name="course" required>
+      <option value="">과목을 선택하세요</option>
+      {% for c in courses %}
+      <option value="{{ c.course_code }}" {{ 'selected' if c.course_code == course }}>{{ c.course_code }} {{ c.course_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>학생 (선택) {{ student_select(students, sid, required=False, blank_label='선택 안 함') }}</label>
+  <button type="submit">검색</button>
+</form>
+
+<form class="search secondary" method="get">
+  <label>과목명으로 찾기 <input type="text" name="kw" value="{{ kw }}" placeholder="예: 데이터"></label>
+  <button type="submit">검색</button>
+</form>
+
+{% if course %}
+  <h2>권장 선수과목</h2>
+  {{ result_table(prereq, empty='이 과목은 권장 선수과목이 없습니다.', numeric=('선수과목학점',)) }}
+  {% if sid %}
+  <h2>선수과목 이수 여부</h2>
+  {% if status %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>신청하려는과목</th><th>권장선수과목</th><th>이수여부</th></tr></thead>
+      <tbody>
+        {% for r in status %}
+        <tr>
+          <td>{{ r['신청하려는과목'] }}</td><td>{{ r['권장선수과목'] }}</td>
+          <td><span class="badge {{ 'ok' if r['이수여부'] == '이수함' else ('ing' if r['이수여부'] == '수강 중' else 'warn') }}">{{ r['이수여부'] }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">확인할 선수과목이 없습니다.</p>
+  {% endif %}
+  {% endif %}
+{% endif %}
+
+{% if kw %}
+  <h2>"{{ kw }}" 검색 결과</h2>
+  {{ result_table(found, empty='과목명에 검색어가 들어간 선수과목 관계가 없습니다.') }}
+{% endif %}
+
+{% if course or kw %}{{ show_sql(sql) }}{% endif %}
+{% endblock %}

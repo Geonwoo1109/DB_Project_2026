@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import result_table, show_sql, student_select, term_select %}
+{% block title %}Q1 학생별 학기 시간표{% endblock %}
+{% block content %}
+<h1><span class="tag">Q1</span> 학생별 학기 시간표</h1>
+<p class="lead">학생과 학기를 고르고 검색하면 그 학기에 신청한 강좌의 시간표가 나옵니다. 취소한 강좌는 빠집니다.</p>
+
+<form class="search" method="get">
+  <label>학생 {{ student_select(students, sid) }}</label>
+  <label>학기 {{ term_select(terms, term_value) }}</label>
+  <button type="submit">검색</button>
+</form>
+
+{% if sid %}
+  {% if rows %}
+  <h2>{{ rows[0]['이름'] }} ({{ rows[0]['학번'] }}) 시간표</h2>
+  <div class="table-wrap">
+    <table class="timetable">
+      <thead><tr><th>교시</th>{% for d in weekdays %}<th>{{ d }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for p in periods %}
+        <tr>
+          <th>{{ p }}</th>
+          {% for d in weekdays %}
+            {% set cell = grid.get((p, d)) %}
+            {% if cell %}
+            <td class="filled">
+              <strong>{{ cell['과목명'] }}</strong>
+              <span>{{ cell['담당교수'] }} · {{ cell['강의실'] }}</span>
+            </td>
+            {% else %}<td></td>{% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <h2>목록으로 보기</h2>
+  {{ result_table(rows, numeric=('교시', '분반')) }}
+  {% else %}
+  <p class="empty">이 학기에 신청한 강좌가 없습니다.</p>
+  {% endif %}
+  {{ show_sql(sql) }}
+{% endif %}
+{% endblock %}
