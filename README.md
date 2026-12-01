@@ -8,10 +8,10 @@ MySQL 데이터베이스 `univ_enroll`에 접속해 필수 검색 Q1~Q5를 웹 �
 univ_enroll/
 ├─ README.md               사용 설명서 (이 파일)
 ├─ sql/
-│  ├─ 01_schema.sql         테이블·뷰·저장 프로시저·트리거
-│  ├─ 02_sample_data.sql    샘플 데이터
+│  ├─ 01_schema.sql            테이블·뷰·저장 프로시저·트리거
+│  ├─ 02_sample_data.sql       샘플 데이터
 │  ├─ 03_constraint_tests.sql  무결성 규칙 검증
-│  └─ 04_queries.sql        Q1~Q5 검색 SQL (MySQL에서 직접 실행용)
+│  └─ 04_queries.sql           Q1~Q5 검색 SQL (MySQL에서 직접 실행용)
 └─ app/
    ├─ app.py               Flask 프로그램 (화면별 처리)
    ├─ queries.py           Q1~Q5 SQL (자리표시자 %(이름)s 사용)
